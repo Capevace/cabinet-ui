@@ -918,8 +918,10 @@ class Finder extends Component implements HasForms, HasActions
                     ->toArray()
             ]);
 
-        // Add bulk context menu when files are selected in browse mode
-        if (!$this->selectionMode && !empty($this->selectedFiles)) {
+        // The menu of a multi selection, in browse mode. It is always sent, because the
+        // browser selects files without waiting for a new render and opens this menu
+        // as soon as more than one file is selected.
+        if (!$this->selectionMode) {
             $menus[ContextMenuAction::BULK_MENU] = [
                 ContextMenuItem::fromAction($this->deselectAction)->toArray(),
                 [
