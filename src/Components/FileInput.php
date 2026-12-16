@@ -7,6 +7,7 @@ use Cabinet\Exceptions\InvalidFileData;
 use Cabinet\Facades\Cabinet;
 use Cabinet\Filament\Components\Concerns\HasAcceptedTypes;
 use Cabinet\Filament\Components\Concerns\HasEmptyState;
+use Cabinet\Filament\Components\Concerns\HasFileAuthorization;
 use Cabinet\Filament\Components\Concerns\HasHeadings;
 use Cabinet\Filament\Components\Concerns\HasMax;
 use Cabinet\Filament\Components\Concerns\HasRelationship;
@@ -30,6 +31,7 @@ class FileInput extends Field
 {
     use HasAcceptedTypes;
     use HasEmptyState;
+    use HasFileAuthorization;
     use HasHeadings;
     use HasMax;
     use HasRelationship;
@@ -57,7 +59,8 @@ class FileInput extends Field
             fn (FileInput $component) => $this->makeReorderAction($component),
         ]);
 
-
+        // The state comes from the browser: a saved state may only hold files of the record or files the user may use.
+        $this->rule(fn (FileInput $component): \Closure => $component->makeFileAuthorizationRule());
     }
 
     public function makeConfirmSelectionAction(FileInput $component): Action
@@ -122,6 +125,10 @@ class FileInput extends Field
             }
 
             throw new InvalidFileData('Error validating files: '.json_encode($validator->errors()->toArray(), JSON_PRETTY_PRINT));
+        }
+
+        if ($this->getRefusedFileIdentifiers($files) !== []) {
+            throw new AuthorizationException('The user may not use one of the selected files.');
         }
 
         $files = collect($files)

@@ -7,6 +7,7 @@ use Cabinet\Filament\Components\FileInput;
 use Cabinet\HasFiles;
 use Cabinet\Models\FileRef;
 use Closure;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +48,11 @@ trait HasRelationship
 
             if($relationship === null)
                 return;
+
+            // Also for a save without validation: a file the user may not use never reaches the record.
+            if ($component->getRefusedFileIdentifiers($state) !== []) {
+                throw new AuthorizationException('The user may not use one of the selected files.');
+            }
 
             if ($component->hasMultiple()) {
                 $files = collect($state)
