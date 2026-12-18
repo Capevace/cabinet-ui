@@ -93,7 +93,7 @@ trait HasSelectAction
                             max: $component->getMax(),
                         )
                     )
-                    ->to(Finder::class);
+                    ->to(Finder::modalComponent());
             });
     }
 }

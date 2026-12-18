@@ -62,6 +62,28 @@ class Finder extends Component implements HasForms, HasActions
     use InteractsWithForms;
     use WithFileUploads;
 
+    /** @var class-string<Finder> The component of the global finder modal that file inputs open. */
+    protected static string $modalComponent = Finder::class;
+
+    /**
+     * Sets the component of the global finder modal, for example a subclass with access checks.
+     * The modal and the select action of every file input use this component.
+     *
+     * @param  class-string<Finder>  $component
+     */
+    public static function useModalComponent(string $component): void
+    {
+        static::$modalComponent = $component;
+    }
+
+    /**
+     * @return class-string<Finder>
+     */
+    public static function modalComponent(): string
+    {
+        return static::$modalComponent;
+    }
+
     #[Locked]
     public bool $modal = true;
 
