@@ -220,6 +220,10 @@ class Finder extends Component implements HasForms, HasActions
         $files = collect($this->uploadedFiles)
             ->filter(fn (?TemporaryUploadedFile $file) => $file?->exists());
 
+        // Livewire appends the next chunk to this list. Empty it, so that the next
+        // chunk does not bring back the files of this one.
+        $this->uploadedFiles = [];
+
         if ($files->isEmpty()) {
             Notification::make()
                 ->danger()
@@ -448,10 +452,12 @@ class Finder extends Component implements HasForms, HasActions
             return;
         }
 
-        $this->dispatch('cabinet:url-state-changed', [
-            'folder' => $this->folderId,
-            'selected' => $this->serializeUrlSelection(),
-        ]);
+        // Named arguments: the browser reads them as `$event.detail.folder` and `$event.detail.selected`.
+        $this->dispatch(
+            'cabinet:url-state-changed',
+            folder: $this->folderId,
+            selected: $this->serializeUrlSelection(),
+        );
     }
 
     public function loadMore(): void
@@ -493,7 +499,6 @@ class Finder extends Component implements HasForms, HasActions
 
     public function refresh()
     {
-        unset($this->uploadedFiles);
         unset($this->folder);
         unset($this->files);
         unset($this->breadcrumbs);
