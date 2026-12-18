@@ -1,1 +1,1 @@
-@livewire(\Cabinet\Filament\Livewire\Finder::class, ['modal' => true])
+@livewire(\Cabinet\Filament\Livewire\Finder::modalComponent(), ['modal' => true])
