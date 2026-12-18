@@ -436,7 +436,11 @@
 
 
 
-        availableContextMenus: @js($contextMenus),
+        // Read from the JSON below on every use: Livewire updates it with each render,
+        // for example after the selection changed, but it never re-runs this x-data.
+        get availableContextMenus() {
+            return JSON.parse(this.$refs.contextMenus?.textContent || '{}');
+        },
 
         contextMenu: null,
 
@@ -453,7 +457,7 @@
         openContextMenu(type, event, data) {
             event.preventDefault();
 
-            this.$store.finderContextMenu.items = this.availableContextMenus[type];
+            this.$store.finderContextMenu.items = this.availableContextMenus[type] ?? [];
             this.$store.finderContextMenu.data = data;
             this.$store.finderContextMenu.position = {
                 top: event.clientY,
@@ -1169,6 +1173,8 @@
             </div>
         </section>
     </div>
+
+    <script type="application/json" x-ref="contextMenus">@json($contextMenus)</script>
 
     <x-filament-actions::modals/>
 
