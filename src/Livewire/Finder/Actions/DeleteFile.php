@@ -49,6 +49,9 @@ class DeleteFile extends Action
 
             $cabinet->delete($file);
             $livewire->deselectFile($source, $id);
+
+            // The finder can read the folder before the action runs (for example to authorize it).
+            $livewire->refresh();
         });
     }
 }

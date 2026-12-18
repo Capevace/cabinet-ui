@@ -5,6 +5,7 @@ namespace Cabinet\Filament\Livewire\Finder\Actions;
 use Filament\Actions\Action;
 use Filament\Schemas\Schema;
 use Cabinet\Cabinet;
+use Cabinet\Filament\Livewire\Finder;
 use Cabinet\Filament\Livewire\Finder\Actions\Concerns\ValidatesFileAttributes;
 use Cabinet\Folder;
 use Closure;
@@ -55,7 +56,7 @@ class RenameFile extends Action
                 ->maxLength(255),
         ]);
 
-        $this->action(function (Cabinet $cabinet, array $data, array $arguments, RenameFile $action) {
+        $this->action(function (Cabinet $cabinet, array $data, array $arguments, RenameFile $action, Finder $livewire) {
             $action->verifyFileArguments($arguments);
 
             if ($arguments['type'] === (new \Cabinet\Types\Folder)->slug()) {
@@ -67,6 +68,9 @@ class RenameFile extends Action
             abort_if($file === null, 404);
 
             $cabinet->rename($file, $data['name']);
+
+            // The finder can read the folder before the action runs (for example to authorize it).
+            $livewire->refresh();
         });
     }
 }
